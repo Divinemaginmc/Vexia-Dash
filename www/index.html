@@ -2,16 +2,1705 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no" />
+  <meta name="theme-color" content="#0B0D14" />
+  <meta name="color-scheme" content="dark" />
+  <meta name="description" content="Vexia Dash — v1.0 Kaze · offline command launcher for Android, Termux & Shizuku power users." />
   <title>Vexia Dash</title>
   <style>
-    body { background: #0B0D14; color: #00F0FF; font-family: sans-serif; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100vh; margin: 0; }
-    h1 { margin-bottom: 6px; }
-    p { color: #9BA1A6; font-size: 14px; }
+    /* ============================================================
+       VEXIA DASH · v1.0 — Kaze
+       Dark anime-cyberpunk glassmorphism · 100% offline · single file
+       ============================================================ */
+
+    :root {
+      --bg: #0B0D14;
+      --bg-2: #0E1220;
+      --cyan: #00F0FF;
+      --violet: #7B61FF;
+      --text: #E9EDF6;
+      --muted: #8B93A7;
+      --faint: #5A6275;
+      --glass: rgba(255, 255, 255, 0.035);
+      --glass-2: rgba(255, 255, 255, 0.065);
+      --line: rgba(0, 240, 255, 0.16);
+      --line-strong: rgba(0, 240, 255, 0.32);
+      --ok: #2BFF88;
+      --warn: #FFB454;
+      --danger: #FF4D6D;
+      --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --mono: ui-monospace, "Cascadia Mono", "JetBrains Mono", "Fira Code", Menlo, Consolas, monospace;
+      --radius: 16px;
+      --nav-h: 74px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { height: 100%; }
+
+    body {
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      font-size: 15px;
+      line-height: 1.45;
+      overflow-x: hidden;
+      overflow-y: auto;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    button, input, textarea { font-family: inherit; touch-action: manipulation; }
+    button { cursor: pointer; border: none; background: none; color: inherit; }
+    pre, code, .mono { font-family: var(--mono); }
+
+    /* ---------- background fx ---------- */
+    .bg-fx {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      background:
+        radial-gradient(1100px 500px at 85% -10%, rgba(123, 97, 255, 0.14), transparent 60%),
+        radial-gradient(900px 420px at -10% 18%, rgba(0, 240, 255, 0.10), transparent 55%),
+        radial-gradient(700px 700px at 50% 120%, rgba(123, 97, 255, 0.10), transparent 60%),
+        linear-gradient(180deg, var(--bg) 0%, var(--bg-2) 100%);
+    }
+    .bg-grid {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      background-image:
+        linear-gradient(rgba(0, 240, 255, 0.045) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 240, 255, 0.045) 1px, transparent 1px);
+      background-size: 34px 34px;
+      mask-image: radial-gradient(ellipse 120% 90% at 50% 20%, rgba(0,0,0,.9), transparent 75%);
+      -webkit-mask-image: radial-gradient(ellipse 120% 90% at 50% 20%, rgba(0,0,0,.9), transparent 75%);
+      pointer-events: none;
+    }
+    .orb {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(80px);
+      opacity: 0.16;
+      z-index: -1;
+      pointer-events: none;
+      will-change: transform;
+    }
+    .orb-a { width: 340px; height: 340px; top: -90px; right: -90px; background: var(--violet); animation: drift-a 16s ease-in-out infinite alternate; }
+    .orb-b { width: 300px; height: 300px; top: 38vh; left: -120px; background: var(--cyan); animation: drift-b 20s ease-in-out infinite alternate; }
+    @keyframes drift-a { from { transform: translate3d(0,0,0) scale(1); } to { transform: translate3d(-40px, 50px, 0) scale(1.12); } }
+    @keyframes drift-b { from { transform: translate3d(0,0,0) scale(1); } to { transform: translate3d(50px, -40px, 0) scale(1.15); } }
+
+    /* ---------- layout shell ---------- */
+    .shell {
+      max-width: 520px;
+      margin: 0 auto;
+      padding: 0 16px;
+    }
+
+    /* ---------- top bar ---------- */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      padding-top: calc(10px + env(safe-area-inset-top));
+      background: rgba(11, 13, 20, 0.72);
+      backdrop-filter: blur(18px) saturate(140%);
+      -webkit-backdrop-filter: blur(18px) saturate(140%);
+      border-bottom: 1px solid rgba(0, 240, 255, 0.10);
+    }
+    .topbar-inner {
+      max-width: 520px;
+      margin: 0 auto;
+      padding: 10px 16px 12px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .logo-mark {
+      width: 42px;
+      height: 42px;
+      flex: 0 0 42px;
+      border-radius: 13px;
+      display: grid;
+      place-items: center;
+      font-family: var(--mono);
+      font-weight: 800;
+      font-size: 15px;
+      letter-spacing: 0.5px;
+      color: var(--cyan);
+      background: linear-gradient(150deg, rgba(0, 240, 255, 0.14), rgba(123, 97, 255, 0.16));
+      border: 1px solid var(--line-strong);
+      box-shadow: 0 0 18px rgba(0, 240, 255, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.10);
+      text-shadow: 0 0 12px rgba(0, 240, 255, 0.65);
+    }
+    .brand h1 {
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: 1.6px;
+      text-transform: uppercase;
+      background: linear-gradient(92deg, var(--cyan), #9CE8FF 45%, var(--violet));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .brand .sub {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      letter-spacing: 1.4px;
+      color: var(--muted);
+      text-transform: uppercase;
+      margin-top: 1px;
+    }
+    .net-chip {
+      margin-left: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--mono);
+      font-size: 9.5px;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(43, 255, 136, 0.35);
+      color: var(--ok);
+      background: rgba(43, 255, 136, 0.08);
+    }
+    .net-chip .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+      box-shadow: 0 0 8px currentColor;
+    }
+    .net-chip.is-offline {
+      border-color: rgba(255, 77, 109, 0.4);
+      color: var(--danger);
+      background: rgba(255, 77, 109, 0.08);
+    }
+
+    /* ---------- main / panels ---------- */
+    main {
+      padding-top: 18px;
+      padding-bottom: calc(var(--nav-h) + 34px + env(safe-area-inset-bottom));
+    }
+    .panel { display: none; }
+    .panel.active { display: block; animation: panel-in 0.3s cubic-bezier(0.2, 0.7, 0.2, 1); }
+    @keyframes panel-in {
+      from { opacity: 0; transform: translate3d(0, 14px, 0); }
+      to   { opacity: 1; transform: translate3d(0, 0, 0); }
+    }
+
+    .section-label {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 22px 2px 12px;
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 2.2px;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .section-label::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, var(--line), transparent);
+    }
+    .section-label:first-child { margin-top: 4px; }
+
+    /* ---------- search ---------- */
+    .search-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .search-wrap svg {
+      position: absolute;
+      left: 15px;
+      width: 17px;
+      height: 17px;
+      color: var(--cyan);
+      opacity: 0.75;
+      pointer-events: none;
+    }
+    .search-input {
+      width: 100%;
+      padding: 14px 44px 14px 42px;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+      background: var(--glass);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      color: var(--text);
+      font-size: 14.5px;
+      letter-spacing: 0.2px;
+      outline: none;
+      transition: border-color 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+    }
+    .search-input::placeholder { color: var(--faint); }
+    .search-input:focus {
+      border-color: var(--line-strong);
+      background: var(--glass-2);
+      box-shadow: 0 0 0 3px rgba(0, 240, 255, 0.10), 0 0 24px rgba(0, 240, 255, 0.14);
+    }
+    .search-clear {
+      position: absolute;
+      right: 8px;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      display: none;
+      place-items: center;
+      color: var(--muted);
+      font-size: 16px;
+      border: 1px solid transparent;
+    }
+    .search-clear.show { display: grid; }
+    .search-clear:active { color: var(--cyan); border-color: var(--line); }
+
+    /* ---------- glass card ---------- */
+    .glass {
+      background: var(--glass);
+      backdrop-filter: blur(14px) saturate(130%);
+      -webkit-backdrop-filter: blur(14px) saturate(130%);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow:
+        0 10px 30px rgba(0, 0, 0, 0.38),
+        inset 0 1px 0 rgba(255, 255, 255, 0.055);
+    }
+
+    .card {
+      position: relative;
+      padding: 16px 16px 14px;
+      margin-bottom: 14px;
+      overflow: hidden;
+      transition: transform 0.18s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+    .card::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 14px; right: 14px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(0, 240, 255, 0.45), rgba(123, 97, 255, 0.45), transparent);
+      opacity: 0.7;
+    }
+    .card:active { transform: scale(0.982); border-color: var(--line-strong); }
+    .card-head {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+    .card-title {
+      font-size: 15.5px;
+      font-weight: 750;
+      letter-spacing: 0.2px;
+      color: var(--text);
+    }
+    .card-desc {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-bottom: 11px;
+      line-height: 1.5;
+    }
+    .chip {
+      flex: 0 0 auto;
+      margin-left: auto;
+      font-family: var(--mono);
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+      padding: 5px 9px;
+      border-radius: 999px;
+      border: 1px solid currentColor;
+      background: rgba(255, 255, 255, 0.03);
+      white-space: nowrap;
+    }
+    .chip.shizuku { color: var(--violet); background: rgba(123, 97, 255, 0.10); }
+    .chip.termux   { color: var(--cyan); background: rgba(0, 240, 255, 0.08); }
+    .chip.adb      { color: #3DFFC3; background: rgba(61, 255, 195, 0.07); }
+    .chip.system   { color: var(--warn); background: rgba(255, 180, 84, 0.08); }
+    .chip.custom   { color: var(--muted); background: rgba(139, 147, 167, 0.10); }
+
+    .cmd {
+      position: relative;
+      background: rgba(4, 7, 14, 0.72);
+      border: 1px solid rgba(0, 240, 255, 0.12);
+      border-left: 3px solid var(--cyan);
+      border-radius: 10px;
+      padding: 11px 12px;
+      margin-bottom: 12px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    .cmd code {
+      font-size: 12px;
+      line-height: 1.55;
+      color: #B9F6FF;
+      white-space: pre;
+      word-break: normal;
+    }
+    .cmd::-webkit-scrollbar { height: 3px; }
+    .cmd::-webkit-scrollbar-thumb { background: rgba(0, 240, 255, 0.35); border-radius: 3px; }
+
+    .card-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    /* ---------- buttons ---------- */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 10px 15px;
+      border-radius: 11px;
+      font-size: 12.5px;
+      font-weight: 700;
+      letter-spacing: 0.55px;
+      border: 1px solid var(--line);
+      background: var(--glass);
+      color: var(--text);
+      transition: transform 0.15s ease, box-shadow 0.22s ease, border-color 0.22s ease, background 0.22s ease, color 0.22s ease;
+      user-select: none;
+    }
+    .btn:active { transform: scale(0.955); }
+    .btn svg { width: 15px; height: 15px; }
+
+    .btn-copy {
+      color: var(--cyan);
+      border-color: rgba(0, 240, 255, 0.32);
+      background: rgba(0, 240, 255, 0.08);
+    }
+    .btn-copy:active { box-shadow: 0 0 18px rgba(0, 240, 255, 0.35); background: rgba(0, 240, 255, 0.16); }
+
+    .btn-run {
+      color: #D9D2FF;
+      border-color: rgba(123, 97, 255, 0.42);
+      background: rgba(123, 97, 255, 0.12);
+    }
+    .btn-run:active { box-shadow: 0 0 18px rgba(123, 97, 255, 0.45); background: rgba(123, 97, 255, 0.22); }
+
+    .btn-del {
+      color: var(--danger);
+      border-color: rgba(255, 77, 109, 0.32);
+      background: rgba(255, 77, 109, 0.07);
+    }
+    .btn-del.arming {
+      color: #2A0710;
+      background: var(--danger);
+      border-color: var(--danger);
+      animation: pulse-danger 0.9s ease-in-out infinite;
+    }
+    @keyframes pulse-danger {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(255, 77, 109, 0.5); }
+      50% { box-shadow: 0 0 22px 3px rgba(255, 77, 109, 0.45); }
+    }
+
+    .btn-primary {
+      color: #06121A;
+      background: linear-gradient(92deg, var(--cyan), var(--violet));
+      border-color: transparent;
+      font-weight: 800;
+    }
+    .btn-primary:active { box-shadow: 0 0 26px rgba(0, 240, 255, 0.5); }
+
+    .btn-ghost {
+      color: var(--muted);
+      border-color: var(--line);
+      background: transparent;
+    }
+    .btn-ghost:active { color: var(--cyan); border-color: var(--line-strong); }
+
+    .btn-block { width: 100%; padding: 14px 16px; font-size: 13.5px; border-radius: 13px; }
+
+    /* ---------- vault form ---------- */
+    .form-card { padding: 18px 16px; margin-bottom: 6px; }
+    .field { margin-bottom: 14px; }
+    .field-label {
+      display: block;
+      font-family: var(--mono);
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 7px;
+    }
+    .field-input {
+      width: 100%;
+      padding: 13px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: rgba(4, 7, 14, 0.55);
+      color: var(--text);
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.22s ease, box-shadow 0.22s ease;
+    }
+    .field-input::placeholder { color: var(--faint); }
+    .field-input:focus {
+      border-color: var(--line-strong);
+      box-shadow: 0 0 0 3px rgba(0, 240, 255, 0.09);
+    }
+    textarea.field-input {
+      min-height: 92px;
+      resize: vertical;
+      font-family: var(--mono);
+      font-size: 12.5px;
+      line-height: 1.55;
+    }
+    .chip-picker { display: flex; gap: 8px; flex-wrap: wrap; }
+    .pick-chip {
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      padding: 9px 13px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      color: var(--muted);
+      background: rgba(255, 255, 255, 0.025);
+      transition: all 0.18s ease;
+    }
+    .pick-chip.active {
+      color: var(--cyan);
+      border-color: var(--line-strong);
+      background: rgba(0, 240, 255, 0.12);
+      box-shadow: 0 0 16px rgba(0, 240, 255, 0.22);
+    }
+    .pick-chip:active { transform: scale(0.94); }
+    .form-row { display: flex; gap: 9px; }
+    .form-row .btn { flex: 1; }
+
+    /* ---------- empty states ---------- */
+    .empty-state {
+      text-align: center;
+      padding: 34px 18px;
+      border: 1px dashed rgba(0, 240, 255, 0.18);
+      border-radius: var(--radius);
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .empty-state .glyph {
+      font-family: var(--mono);
+      font-size: 26px;
+      color: var(--violet);
+      opacity: 0.85;
+      display: block;
+      margin-bottom: 10px;
+      text-shadow: 0 0 18px rgba(123, 97, 255, 0.6);
+    }
+    .empty-state strong { color: var(--text); display: block; margin-bottom: 4px; font-size: 14px; }
+
+    /* ---------- HUD ---------- */
+    .hud-card { padding: 18px 16px; margin-bottom: 14px; }
+    .hud-card .card-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+    .hud-card .card-title svg { width: 15px; height: 15px; color: var(--cyan); }
+
+    .battery-row { display: flex; align-items: center; gap: 16px; }
+    .battery-num {
+      font-family: var(--mono);
+      font-size: 44px;
+      font-weight: 800;
+      line-height: 1;
+      letter-spacing: -1px;
+      color: var(--text);
+      text-shadow: 0 0 26px rgba(0, 240, 255, 0.35);
+      min-width: 104px;
+    }
+    .battery-num span { font-size: 18px; color: var(--cyan); margin-left: 2px; letter-spacing: 0; }
+    .battery-side { flex: 1; }
+    .battery-bar {
+      height: 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--line);
+      overflow: hidden;
+    }
+    .battery-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--cyan), var(--violet));
+      box-shadow: 0 0 14px rgba(0, 240, 255, 0.5);
+      transition: width 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+    }
+    .battery-fill.charging {
+      background: linear-gradient(90deg, var(--ok), var(--cyan));
+      box-shadow: 0 0 18px rgba(43, 255, 136, 0.55);
+      animation: charge-glow 1.6s ease-in-out infinite;
+    }
+    @keyframes charge-glow {
+      0%, 100% { filter: brightness(1); }
+      50% { filter: brightness(1.35); }
+    }
+    .stat-line {
+      margin-top: 9px;
+      font-family: var(--mono);
+      font-size: 10.5px;
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .stat-line.ok { color: var(--ok); }
+    .stat-line.bad { color: var(--danger); }
+
+    .net-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .net-orb {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      border: 1px solid rgba(43, 255, 136, 0.4);
+      background: rgba(43, 255, 136, 0.08);
+      color: var(--ok);
+      box-shadow: 0 0 24px rgba(43, 255, 136, 0.25);
+    }
+    .net-orb svg { width: 22px; height: 22px; }
+    .net-orb.is-offline {
+      border-color: rgba(255, 77, 109, 0.45);
+      background: rgba(255, 77, 109, 0.08);
+      color: var(--danger);
+      box-shadow: 0 0 24px rgba(255, 77, 109, 0.25);
+    }
+    .net-text strong { font-size: 17px; letter-spacing: 1px; display: block; }
+    .net-text span { font-family: var(--mono); font-size: 10px; letter-spacing: 1.4px; text-transform: uppercase; color: var(--muted); }
+
+    .port-row { display: flex; gap: 9px; }
+    .port-row .field-input { flex: 1; font-family: var(--mono); font-size: 12.5px; }
+    .port-row .btn { flex: 0 0 auto; padding: 12px 18px; }
+    .port-result {
+      margin-top: 12px;
+      padding: 11px 13px;
+      border-radius: 11px;
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      border: 1px solid transparent;
+      display: none;
+    }
+    .port-result.show { display: block; animation: panel-in 0.25s ease; }
+    .port-result.busy { color: var(--cyan); border-color: var(--line); background: rgba(0, 240, 255, 0.06); }
+    .port-result.ok { color: var(--ok); border-color: rgba(43, 255, 136, 0.35); background: rgba(43, 255, 136, 0.07); }
+    .port-result.bad { color: var(--danger); border-color: rgba(255, 77, 109, 0.35); background: rgba(255, 77, 109, 0.07); }
+
+    .stat-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+    }
+    .stat-tile {
+      padding: 12px 13px;
+      border-radius: 12px;
+      border: 1px solid rgba(0, 240, 255, 0.10);
+      background: rgba(4, 7, 14, 0.5);
+    }
+    .stat-tile .k {
+      font-family: var(--mono);
+      font-size: 8.5px;
+      letter-spacing: 1.8px;
+      text-transform: uppercase;
+      color: var(--faint);
+      margin-bottom: 5px;
+    }
+    .stat-tile .v {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--cyan);
+      word-break: break-word;
+    }
+
+    .footer-badge {
+      margin: 26px auto 8px;
+      display: flex;
+      justify-content: center;
+    }
+    .footer-badge span {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 16px;
+      border-radius: 999px;
+      border: 1px solid rgba(123, 97, 255, 0.35);
+      background: rgba(123, 97, 255, 0.08);
+      color: #C9BEFF;
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 1.3px;
+      text-transform: uppercase;
+      box-shadow: 0 0 22px rgba(123, 97, 255, 0.18);
+    }
+    .footer-badge .sep { color: var(--violet); }
+
+    /* ---------- bottom navigation ---------- */
+    .bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 50;
+      padding: 8px 14px calc(8px + env(safe-area-inset-bottom));
+      background: rgba(11, 13, 20, 0.82);
+      backdrop-filter: blur(22px) saturate(150%);
+      -webkit-backdrop-filter: blur(22px) saturate(150%);
+      border-top: 1px solid rgba(0, 240, 255, 0.12);
+    }
+    .nav-inner {
+      max-width: 520px;
+      margin: 0 auto;
+      display: flex;
+      gap: 8px;
+    }
+    .nav-btn {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      padding: 9px 4px 7px;
+      border-radius: 14px;
+      border: 1px solid transparent;
+      color: var(--faint);
+      position: relative;
+      transition: color 0.22s ease, background 0.22s ease, border-color 0.22s ease, transform 0.15s ease;
+    }
+    .nav-btn svg { width: 22px; height: 22px; }
+    .nav-btn .lbl {
+      font-family: var(--mono);
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 1.8px;
+      text-transform: uppercase;
+    }
+    .nav-btn:active { transform: scale(0.93); }
+    .nav-btn.active {
+      color: var(--cyan);
+      background: rgba(0, 240, 255, 0.08);
+      border-color: rgba(0, 240, 255, 0.22);
+      text-shadow: 0 0 12px rgba(0, 240, 255, 0.7);
+    }
+    .nav-btn.active svg { filter: drop-shadow(0 0 7px rgba(0, 240, 255, 0.75)); }
+    .nav-btn.active::before {
+      content: "";
+      position: absolute;
+      top: -9px;
+      width: 34px;
+      height: 2.5px;
+      border-radius: 3px;
+      background: linear-gradient(90deg, var(--cyan), var(--violet));
+      box-shadow: 0 0 12px rgba(0, 240, 255, 0.8);
+    }
+
+    /* ---------- toast ---------- */
+    .toast-wrap {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: calc(var(--nav-h) + 16px + env(safe-area-inset-bottom));
+      z-index: 80;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      pointer-events: none;
+      padding: 0 18px;
+    }
+    .toast {
+      pointer-events: auto;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      max-width: 460px;
+      width: fit-content;
+      padding: 12px 17px;
+      border-radius: 13px;
+      background: rgba(14, 18, 32, 0.92);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--line-strong);
+      border-left: 3px solid var(--cyan);
+      color: var(--text);
+      font-size: 12.5px;
+      font-weight: 600;
+      letter-spacing: 0.3px;
+      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.55), 0 0 24px rgba(0, 240, 255, 0.14);
+      animation: toast-in 0.32s cubic-bezier(0.2, 0.8, 0.2, 1);
+      word-break: break-word;
+    }
+    .toast.leaving { animation: toast-out 0.28s ease forwards; }
+    .toast.success { border-left-color: var(--ok); box-shadow: 0 14px 40px rgba(0,0,0,.55), 0 0 24px rgba(43,255,136,.15); }
+    .toast.warn { border-left-color: var(--warn); box-shadow: 0 14px 40px rgba(0,0,0,.55), 0 0 24px rgba(255,180,84,.15); }
+    .toast.danger { border-left-color: var(--danger); box-shadow: 0 14px 40px rgba(0,0,0,.55), 0 0 24px rgba(255,77,109,.15); }
+    @keyframes toast-in {
+      from { opacity: 0; transform: translate3d(0, 18px, 0) scale(0.95); }
+      to   { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+    }
+    @keyframes toast-out {
+      to { opacity: 0; transform: translate3d(0, 12px, 0) scale(0.96); }
+    }
+
+    /* ---------- modal (export / import) ---------- */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      background: rgba(4, 6, 12, 0.72);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      animation: fade-in 0.22s ease;
+    }
+    .modal-overlay[hidden] { display: none; }
+    @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+    .modal-sheet {
+      width: 100%;
+      max-width: 520px;
+      max-height: 86vh;
+      overflow-y: auto;
+      padding: 22px 18px calc(22px + env(safe-area-inset-bottom));
+      background: rgba(14, 18, 32, 0.96);
+      border: 1px solid var(--line-strong);
+      border-bottom: none;
+      border-radius: 22px 22px 0 0;
+      box-shadow: 0 -20px 60px rgba(0, 0, 0, 0.6), 0 0 40px rgba(123, 97, 255, 0.16);
+      animation: sheet-up 0.32s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+    @keyframes sheet-up {
+      from { transform: translate3d(0, 40px, 0); opacity: 0.4; }
+      to   { transform: translate3d(0, 0, 0); opacity: 1; }
+    }
+    .modal-grab {
+      width: 42px;
+      height: 4px;
+      border-radius: 4px;
+      background: rgba(255, 255, 255, 0.18);
+      margin: -6px auto 16px;
+    }
+    .modal-sheet h2 {
+      font-size: 15px;
+      letter-spacing: 1.6px;
+      text-transform: uppercase;
+      background: linear-gradient(92deg, var(--cyan), var(--violet));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      margin-bottom: 5px;
+    }
+    .modal-sheet .hint {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 14px;
+      line-height: 1.55;
+    }
+    .modal-text {
+      width: 100%;
+      min-height: 190px;
+      padding: 13px 14px;
+      border-radius: 13px;
+      border: 1px solid var(--line);
+      background: rgba(4, 7, 14, 0.7);
+      color: #B9F6FF;
+      font-family: var(--mono);
+      font-size: 11.5px;
+      line-height: 1.6;
+      outline: none;
+      resize: vertical;
+    }
+    .modal-text:focus { border-color: var(--line-strong); box-shadow: 0 0 0 3px rgba(0, 240, 255, 0.09); }
+    .modal-actions { display: flex; gap: 9px; margin-top: 14px; }
+    .modal-actions .btn { flex: 1; }
+
+    /* ---------- misc / a11y ---------- */
+    [hidden] { display: none !important; }
+    ::selection { background: rgba(0, 240, 255, 0.3); color: #fff; }
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-thumb { background: rgba(0, 240, 255, 0.28); border-radius: 4px; }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.001s !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.001s !important;
+      }
+    }
   </style>
 </head>
 <body>
-  <h1>Vexia Dash</h1>
-  <p>v1.0 — Kaze • dev.vexia.dash</p>
+  <div class="bg-fx"></div>
+  <div class="bg-grid"></div>
+  <div class="orb orb-a"></div>
+  <div class="orb orb-b"></div>
+
+  <!-- ================= TOP BAR ================= -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="logo-mark">VD</div>
+      <div class="brand">
+        <h1>Vexia Dash</h1>
+        <div class="sub">v1.0 — Kaze</div>
+      </div>
+      <div class="net-chip" id="netChipTop" title="Network status">
+        <span class="dot"></span><span id="netChipTopText">ONLINE</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="shell">
+
+    <!-- ================= DECK TAB ================= -->
+    <section id="panel-deck" class="panel active" aria-label="Command launcher">
+      <div class="search-wrap">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <circle cx="11" cy="11" r="7"></circle>
+          <path d="M20 20l-3.5-3.5"></path>
+        </svg>
+        <input id="searchInput" class="search-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false"
+               placeholder="Filter commands, tags, code…" aria-label="Search commands" />
+        <button id="searchClear" class="search-clear" aria-label="Clear search">✕</button>
+      </div>
+
+      <div class="section-label">Starter Deck</div>
+      <div id="deckList"></div>
+
+      <div id="deckVaultLabel" class="section-label" hidden>Vault Scripts</div>
+      <div id="deckVaultList"></div>
+
+      <div id="deckEmpty" class="empty-state" hidden>
+        <span class="glyph">「 无 」</span>
+        <strong>No signal match</strong>
+        Nothing in the deck matches your filter.
+      </div>
+    </section>
+
+    <!-- ================= VAULT TAB ================= -->
+    <section id="panel-vault" class="panel" aria-label="Custom script manager">
+      <div class="section-label">Forge New Script</div>
+      <form id="vaultForm" class="glass form-card" autocomplete="off">
+        <div class="field">
+          <label class="field-label" for="fTitle">Title</label>
+          <input id="fTitle" class="field-input" type="text" maxlength="80" required
+                 placeholder="e.g. Flush DNS Cache" />
+        </div>
+
+        <div class="field">
+          <span class="field-label">Category</span>
+          <div class="chip-picker" id="chipPicker" role="radiogroup" aria-label="Category">
+            <button type="button" class="pick-chip active" data-cat="Custom" role="radio" aria-checked="true">Custom</button>
+            <button type="button" class="pick-chip" data-cat="Shizuku" role="radio" aria-checked="false">Shizuku</button>
+            <button type="button" class="pick-chip" data-cat="Termux" role="radio" aria-checked="false">Termux</button>
+            <button type="button" class="pick-chip" data-cat="ADB" role="radio" aria-checked="false">ADB</button>
+            <button type="button" class="pick-chip" data-cat="System" role="radio" aria-checked="false">System</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="field-label" for="fCommand">Shell Command</label>
+          <textarea id="fCommand" class="field-input" maxlength="2000" required
+                    placeholder="pkg update && pkg upgrade -y"></textarea>
+        </div>
+
+        <div class="form-row">
+          <button type="submit" class="btn btn-primary">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+              <path d="M12 5v14M5 12h14"></path>
+            </svg>
+            Save to Vault
+          </button>
+          <button type="reset" class="btn btn-ghost" id="formReset">Clear</button>
+        </div>
+      </form>
+
+      <div class="section-label">Saved Scripts</div>
+      <div id="vaultList"></div>
+      <div id="vaultEmpty" class="empty-state">
+        <span class="glyph">◈</span>
+        <strong>The vault is empty</strong>
+        Forge a script above — it stays saved on this device, fully offline.
+      </div>
+
+      <div class="section-label">Data Transfer</div>
+      <button id="openTransfer" class="btn btn-ghost btn-block">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <path d="M8 7h8M8 7l3-3M8 7l3 3"></path>
+          <path d="M16 17H8m0 0l3-3m-3 3l3 3"></path>
+        </svg>
+        Export / Import Commands (JSON)
+      </button>
+    </section>
+
+    <!-- ================= HUD TAB ================= -->
+    <section id="panel-hud" class="panel" aria-label="Device and app info">
+      <div class="section-label">Power Core</div>
+      <div class="glass hud-card">
+        <div class="card-title">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <rect x="2" y="7" width="17" height="10" rx="3"></rect>
+            <path d="M22 10v4"></path>
+            <path d="M10 9.5L8.5 13h3L9.5 16.5"></path>
+          </svg>
+          Battery
+        </div>
+        <div class="battery-row">
+          <div class="battery-num" id="batNum">—<span>%</span></div>
+          <div class="battery-side">
+            <div class="battery-bar"><div class="battery-fill" id="batFill"></div></div>
+            <div class="stat-line" id="batStatus">Reading telemetry…</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-label">Connectivity</div>
+      <div class="glass hud-card">
+        <div class="card-title">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <circle cx="12" cy="12" r="9"></circle>
+            <path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9S14.5 18.3 12 21c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"></path>
+          </svg>
+          Network Link
+        </div>
+        <div class="net-row">
+          <div class="net-orb" id="netOrb">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <path d="M5 12.5a10 10 0 0 1 14 0"></path>
+              <path d="M8.5 16a5.5 5.5 0 0 1 7 0"></path>
+              <circle cx="12" cy="19" r="1.2" fill="currentColor"></circle>
+            </svg>
+          </div>
+          <div class="net-text">
+            <strong id="netState">ONLINE</strong>
+            <span id="netSub">Link established</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-label">Localhost Port Tester</div>
+      <div class="glass hud-card">
+        <div class="card-title">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <rect x="3" y="4" width="18" height="7" rx="2"></rect>
+            <rect x="3" y="13" width="18" height="7" rx="2"></rect>
+            <circle cx="7" cy="7.5" r="0.8" fill="currentColor"></circle>
+            <circle cx="7" cy="16.5" r="0.8" fill="currentColor"></circle>
+          </svg>
+          Probe
+        </div>
+        <div class="port-row">
+          <input id="portInput" class="field-input" type="text" inputmode="url"
+                 autocapitalize="off" autocorrect="off" spellcheck="false"
+                 placeholder="http://localhost:4173" aria-label="Localhost URL to test" />
+          <button id="portBtn" class="btn btn-copy">Test</button>
+        </div>
+        <div class="port-result" id="portResult" role="status"></div>
+      </div>
+
+      <div class="section-label">System Readout</div>
+      <div class="glass hud-card">
+        <div class="card-title">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <rect x="5" y="5" width="14" height="14" rx="3"></rect>
+            <path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"></path>
+          </svg>
+          Device &amp; App
+        </div>
+        <div class="stat-grid" id="statGrid"></div>
+      </div>
+
+      <div class="footer-badge">
+        <span>Vexia Studio <span class="sep">—</span> v1.0 Kaze <span class="sep">(</span>dev.vexia.dash<span class="sep">)</span></span>
+      </div>
+    </section>
+  </main>
+
+  <!-- ================= BOTTOM NAV ================= -->
+  <nav class="bottom-nav" aria-label="Main navigation">
+    <div class="nav-inner">
+      <button class="nav-btn active" data-tab="deck" aria-label="Deck tab">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
+          <rect x="3" y="7" width="18" height="13" rx="2.5"></rect>
+          <path d="M6 4h12M8 2h8"></path>
+          <path d="M7.5 12h5M7.5 15.5h9"></path>
+        </svg>
+        <span class="lbl">Deck</span>
+      </button>
+      <button class="nav-btn" data-tab="vault" aria-label="Vault tab">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
+          <rect x="4" y="10" width="16" height="11" rx="2.5"></rect>
+          <path d="M8 10V7a4 4 0 0 1 8 0v3"></path>
+          <circle cx="12" cy="15.5" r="1.3"></circle>
+        </svg>
+        <span class="lbl">Vault</span>
+      </button>
+      <button class="nav-btn" data-tab="hud" aria-label="HUD tab">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
+          <path d="M3 12h4l2.5-6 4 12 2.5-6h5"></path>
+        </svg>
+        <span class="lbl">HUD</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ================= TOASTS ================= -->
+  <div class="toast-wrap" id="toastWrap" aria-live="polite"></div>
+
+  <!-- ================= EXPORT / IMPORT MODAL ================= -->
+  <div class="modal-overlay" id="transferModal" hidden>
+    <div class="modal-sheet" role="dialog" aria-modal="true" aria-label="Export and import commands">
+      <div class="modal-grab"></div>
+      <h2>Data Transfer</h2>
+      <p class="hint">
+        Your vault scripts serialize to JSON below. Copy it out to back up or move devices —
+        or paste a Vexia JSON payload and hit Import.
+      </p>
+      <textarea id="transferText" class="modal-text" spellcheck="false"
+                placeholder='{"commands":[{"title":"…","category":"Custom","command":"…"}]}'></textarea>
+      <div class="modal-actions">
+        <button class="btn btn-copy" id="transferCopy">Copy JSON</button>
+        <button class="btn btn-run" id="transferImport">Import</button>
+        <button class="btn btn-ghost" id="transferClose">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* ============================================================
+       VEXIA DASH · v1.0 — Kaze · offline runtime (vanilla JS)
+       ============================================================ */
+    (function () {
+      'use strict';
+
+      /* ---------------- helpers ---------------- */
+      var VAULT_KEY = 'vexia.dash.vault.v1';
+      var UI_KEY = 'vexia.dash.ui.v1';
+
+      function $(sel, root) { return (root || document).querySelector(sel); }
+      function $$(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
+
+      function esc(str) {
+        return String(str == null ? '' : str)
+          .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+      }
+
+      function makeId() {
+        return 'c' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 7);
+      }
+
+      function clampStr(v, max) {
+        return String(v == null ? '' : v).replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, max);
+      }
+
+      /* ---------------- starter deck ---------------- */
+      var STARTERS = [
+        {
+          id: 'st-shizuku',
+          title: 'Start Shizuku Service',
+          category: 'Shizuku',
+          command: 'sh /storage/emulated/0/Android/data/moe.shizuku.privileged.api/start.sh',
+          desc: 'Boot the Shizuku engine from Termux so privileged APIs come alive.'
+        },
+        {
+          id: 'st-adb-wifi',
+          title: 'ADB Wireless Connect',
+          category: 'ADB',
+          command: "adb tcpip 5555 && adb connect $(ip addr show wlan0 | awk '/inet /{print $2}' | cut -d/ -f1):5555",
+          desc: 'Drop ADB onto TCP and reconnect to this device over Wi-Fi.'
+        },
+        {
+          id: 'st-storage',
+          title: 'Termux Storage Setup',
+          category: 'Termux',
+          command: 'termux-setup-storage',
+          desc: 'Grant Termux a gateway to your shared device storage.'
+        },
+        {
+          id: 'st-ports',
+          title: 'Check Active Ports',
+          category: 'System',
+          command: 'ss -tlnp | grep LISTEN',
+          desc: 'Scan the device for listening sockets and live services.'
+        },
+        {
+          id: 'st-kill',
+          title: 'Kill Background Apps',
+          category: 'System',
+          command: 'su -c "am kill-all"',
+          desc: 'Purge cached background processes (root or Shizuku shell required).'
+        }
+      ];
+
+      /* ---------------- vault state ---------------- */
+      function validItem(it) {
+        return !!it && typeof it === 'object' &&
+          typeof it.title === 'string' && it.title.length > 0 &&
+          typeof it.command === 'string' && it.command.length > 0;
+      }
+
+      function loadVault() {
+        try {
+          var raw = localStorage.getItem(VAULT_KEY);
+          var data = raw ? JSON.parse(raw) : [];
+          return Array.isArray(data) ? data.filter(validItem) : [];
+        } catch (e) { return []; }
+      }
+
+      function saveVault() {
+        try { localStorage.setItem(VAULT_KEY, JSON.stringify(vault)); } catch (e) { /* storage full */ }
+      }
+
+      var vault = loadVault();
+
+      /* ---------------- toasts ---------------- */
+      var toastWrap = $('#toastWrap');
+
+      function toast(msg, kind) {
+        var el = document.createElement('div');
+        el.className = 'toast' + (kind ? ' ' + kind : '');
+        el.textContent = msg;
+        toastWrap.appendChild(el);
+        var life = setTimeout(dismiss, 2400);
+        function dismiss() {
+          clearTimeout(life);
+          el.classList.add('leaving');
+          setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 300);
+        }
+        el.addEventListener('click', dismiss);
+        while (toastWrap.children.length > 3) toastWrap.removeChild(toastWrap.firstChild);
+      }
+
+      /* ---------------- clipboard ---------------- */
+      function legacyCopy(text) {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.cssText = 'position:fixed;top:-2000px;left:0;opacity:0';
+        document.body.appendChild(ta);
+        ta.select();
+        ta.setSelectionRange(0, text.length);
+        try { document.execCommand('copy'); } catch (e) { /* noop */ }
+        document.body.removeChild(ta);
+      }
+
+      function copyText(text) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          return navigator.clipboard.writeText(text).catch(function () { legacyCopy(text); });
+        }
+        legacyCopy(text);
+        return Promise.resolve();
+      }
+
+      /* ---------------- run in Termux ---------------- */
+      function runInTermux(cmd) {
+        var url = 'termux://run?command=' + encodeURIComponent(cmd);
+        var launched = false;
+        function markLaunched() { launched = true; }
+        window.addEventListener('blur', markLaunched, { once: true });
+        document.addEventListener('visibilitychange', function onVis() {
+          if (document.hidden) launched = true;
+          document.removeEventListener('visibilitychange', onVis);
+        });
+        try {
+          var a = document.createElement('a');
+          a.href = url;
+          a.rel = 'noopener';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+        } catch (e) { /* protocol handler missing */ }
+        setTimeout(function () {
+          window.removeEventListener('blur', markLaunched);
+          if (!launched) {
+            copyText(cmd);
+            toast('Termux not detected — command copied instead', 'warn');
+          } else {
+            toast('Launching Termux…', 'success');
+          }
+        }, 1300);
+      }
+
+      /* ---------------- card rendering ---------------- */
+      function chipClass(cat) {
+        var c = String(cat || 'Custom').toLowerCase();
+        if (c === 'shizuku') return 'shizuku';
+        if (c === 'termux') return 'termux';
+        if (c === 'adb') return 'adb';
+        if (c === 'system') return 'system';
+        return 'custom';
+      }
+
+      function cardHTML(item, kind) {
+        return '' +
+          '<article class="card glass" data-id="' + esc(item.id) + '" data-kind="' + esc(kind) + '">' +
+            '<div class="card-head">' +
+              '<h3 class="card-title">' + esc(item.title) + '</h3>' +
+              '<span class="chip ' + chipClass(item.category) + '">' + esc(item.category || 'Custom') + '</span>' +
+            '</div>' +
+            (item.desc ? '<p class="card-desc">' + esc(item.desc) + '</p>' : '') +
+            '<div class="cmd"><code>' + esc(item.command) + '</code></div>' +
+            '<div class="card-actions">' +
+              '<button class="btn btn-copy" data-action="copy">' +
+                '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">' +
+                  '<rect x="8" y="8" width="12" height="12" rx="2.5"></rect>' +
+                  '<path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"></path>' +
+                '</svg>Copy</button>' +
+              '<button class="btn btn-run" data-action="run">' +
+                '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">' +
+                  '<rect x="3" y="4" width="18" height="16" rx="3"></rect>' +
+                  '<path d="M7.5 9.5l3 2.5-3 2.5M12.5 14.5h4"></path>' +
+                '</svg>Run in Termux</button>' +
+              (kind === 'vault' ? '<button class="btn btn-del" data-action="delete">Delete</button>' : '') +
+            '</div>' +
+          '</article>';
+      }
+
+      /* ---------------- deck ---------------- */
+      var deckList = $('#deckList');
+      var deckVaultList = $('#deckVaultList');
+      var deckVaultLabel = $('#deckVaultLabel');
+      var deckEmpty = $('#deckEmpty');
+      var searchInput = $('#searchInput');
+      var searchClear = $('#searchClear');
+
+      function matchesFilter(item, q) {
+        if (!q) return true;
+        var hay = (item.title + ' ' + (item.category || '') + ' ' + item.command + ' ' + (item.desc || '')).toLowerCase();
+        return hay.indexOf(q) !== -1;
+      }
+
+      function renderDeck() {
+        var q = searchInput.value.trim().toLowerCase();
+
+        var starters = STARTERS.filter(function (it) { return matchesFilter(it, q); });
+        deckList.innerHTML = starters.map(function (it) { return cardHTML(it, 'starter'); }).join('');
+
+        var customs = vault.filter(function (it) { return matchesFilter(it, q); });
+        deckVaultList.innerHTML = customs.map(function (it) { return cardHTML(it, 'deck-vault'); }).join('');
+        deckVaultLabel.hidden = customs.length === 0;
+
+        deckEmpty.hidden = (starters.length + customs.length) > 0;
+      }
+
+      searchInput.addEventListener('input', function () {
+        searchClear.classList.toggle('show', searchInput.value.length > 0);
+        renderDeck();
+      });
+      searchClear.addEventListener('click', function () {
+        searchInput.value = '';
+        searchClear.classList.remove('show');
+        renderDeck();
+        searchInput.focus();
+      });
+
+      /* ---------------- vault list ---------------- */
+      var vaultList = $('#vaultList');
+      var vaultEmpty = $('#vaultEmpty');
+
+      function renderVault() {
+        vaultList.innerHTML = vault.map(function (it) { return cardHTML(it, 'vault'); }).join('');
+        vaultEmpty.hidden = vault.length > 0;
+      }
+
+      /* ---------------- delete with confirm ---------------- */
+      var pendingDelete = null;
+
+      function onDelete(id) {
+        var btn = document.querySelector('#vaultList [data-id="' + id + '"] [data-action="delete"]');
+        if (pendingDelete && pendingDelete.id === id) {
+          vault = vault.filter(function (v) { return v.id !== id; });
+          saveVault();
+          pendingDelete = null;
+          renderAll();
+          toast('Script deleted from vault', 'success');
+          return;
+        }
+        pendingDelete = { id: id };
+        if (btn) { btn.classList.add('arming'); btn.textContent = 'Tap to confirm'; }
+        setTimeout(function () {
+          if (pendingDelete && pendingDelete.id === id) {
+            pendingDelete = null;
+            var b = document.querySelector('#vaultList [data-id="' + id + '"] [data-action="delete"]');
+            if (b) { b.classList.remove('arming'); b.textContent = 'Delete'; }
+          }
+        }, 2800);
+      }
+
+      /* ---------------- card action delegation ---------------- */
+      function findItem(id) {
+        for (var i = 0; i < STARTERS.length; i++) if (STARTERS[i].id === id) return STARTERS[i];
+        for (var j = 0; j < vault.length; j++) if (vault[j].id === id) return vault[j];
+        return null;
+      }
+
+      document.addEventListener('click', function (e) {
+        var btn = e.target.closest ? e.target.closest('[data-action]') : null;
+        if (!btn) return;
+        var card = btn.closest('[data-id]');
+        if (!card) return;
+        var id = card.getAttribute('data-id');
+        var item = findItem(id);
+        if (!item) return;
+
+        var action = btn.getAttribute('data-action');
+        if (action === 'copy') {
+          copyText(item.command).then(function () { toast('Command copied to clipboard', 'success'); });
+        } else if (action === 'run') {
+          runInTermux(item.command);
+        } else if (action === 'delete') {
+          onDelete(id);
+        }
+      });
+
+      /* ---------------- vault form ---------------- */
+      var vaultForm = $('#vaultForm');
+      var chipPicker = $('#chipPicker');
+
+      function pickedCategory() {
+        var active = chipPicker.querySelector('.pick-chip.active');
+        return active ? active.getAttribute('data-cat') : 'Custom';
+      }
+
+      chipPicker.addEventListener('click', function (e) {
+        var chip = e.target.closest ? e.target.closest('.pick-chip') : null;
+        if (!chip) return;
+        $$('.pick-chip', chipPicker).forEach(function (c) {
+          c.classList.remove('active');
+          c.setAttribute('aria-checked', 'false');
+        });
+        chip.classList.add('active');
+        chip.setAttribute('aria-checked', 'true');
+      });
+
+      vaultForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var title = clampStr($('#fTitle').value, 80);
+        var command = clampStr($('#fCommand').value, 2000);
+        var category = clampStr(pickedCategory(), 24) || 'Custom';
+        if (!title) { toast('Give the script a title', 'warn'); return; }
+        if (!command) { toast('The shell command cannot be empty', 'warn'); return; }
+
+        vault.unshift({
+          id: makeId(),
+          title: title,
+          category: category,
+          command: command,
+          createdAt: new Date().toISOString()
+        });
+        saveVault();
+        vaultForm.reset();
+        resetChips();
+        renderAll();
+        toast('Script sealed into the vault', 'success');
+      });
+
+      $('#formReset').addEventListener('click', function () {
+        setTimeout(resetChips, 0);
+      });
+
+      function resetChips() {
+        $$('.pick-chip', chipPicker).forEach(function (c) {
+          var isCustom = c.getAttribute('data-cat') === 'Custom';
+          c.classList.toggle('active', isCustom);
+          c.setAttribute('aria-checked', isCustom ? 'true' : 'false');
+        });
+      }
+
+      /* ---------------- export / import modal ---------------- */
+      var modal = $('#transferModal');
+      var transferText = $('#transferText');
+
+      function exportPayload() {
+        return JSON.stringify({
+          app: 'Vexia Dash',
+          version: 'v1.0 — Kaze',
+          package: 'dev.vexia.dash',
+          exportedAt: new Date().toISOString(),
+          commands: vault.map(function (v) {
+            return { title: v.title, category: v.category, command: v.command, createdAt: v.createdAt || null };
+          })
+        }, null, 2);
+      }
+
+      function openModal() {
+        transferText.value = exportPayload();
+        modal.hidden = false;
+      }
+      function closeModal() { modal.hidden = true; }
+
+      $('#openTransfer').addEventListener('click', openModal);
+      $('#transferClose').addEventListener('click', closeModal);
+      modal.addEventListener('click', function (e) { if (e.target === modal) closeModal(); });
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !modal.hidden) closeModal(); });
+
+      $('#transferCopy').addEventListener('click', function () {
+        copyText(transferText.value).then(function () { toast('JSON copied to clipboard', 'success'); });
+      });
+
+      $('#transferImport').addEventListener('click', function () {
+        var text = transferText.value.trim();
+        if (!text) { toast('Paste some JSON first', 'warn'); return; }
+
+        var data;
+        try { data = JSON.parse(text); }
+        catch (e) { toast('Invalid JSON — check the payload', 'danger'); return; }
+
+        var list = Array.isArray(data) ? data : (data && Array.isArray(data.commands) ? data.commands : null);
+        if (!list) { toast('JSON must be an array or { commands: [...] }', 'danger'); return; }
+
+        var added = 0, skipped = 0;
+        list.forEach(function (raw) {
+          if (!validItem(raw)) { skipped++; return; }
+          var title = clampStr(raw.title, 80);
+          var command = clampStr(raw.command, 2000);
+          if (!title || !command) { skipped++; return; }
+          var duplicate = vault.some(function (v) { return v.title === title && v.command === command; });
+          if (duplicate) { skipped++; return; }
+          vault.unshift({
+            id: makeId(),
+            title: title,
+            category: clampStr(raw.category, 24) || 'Custom',
+            command: command,
+            createdAt: typeof raw.createdAt === 'string' ? raw.createdAt : new Date().toISOString()
+          });
+          added++;
+        });
+
+        saveVault();
+        renderAll();
+        transferText.value = exportPayload();
+        if (added > 0) {
+          toast('Imported ' + added + ' command' + (added === 1 ? '' : 's') + (skipped ? ' · ' + skipped + ' skipped' : ''), 'success');
+        } else {
+          toast(skipped ? 'Nothing new to import (' + skipped + ' skipped)' : 'Nothing to import', 'warn');
+        }
+      });
+
+      /* ---------------- tabs ---------------- */
+      var panels = {
+        deck: $('#panel-deck'),
+        vault: $('#panel-vault'),
+        hud: $('#panel-hud')
+      };
+
+      function switchTab(name) {
+        if (!panels[name]) name = 'deck';
+        Object.keys(panels).forEach(function (key) {
+          panels[key].classList.toggle('active', key === name);
+        });
+        $$('.nav-btn').forEach(function (b) {
+          b.classList.toggle('active', b.getAttribute('data-tab') === name);
+        });
+        window.scrollTo({ top: 0, behavior: 'auto' });
+        try {
+          var ui = JSON.parse(localStorage.getItem(UI_KEY) || '{}');
+          ui.tab = name;
+          localStorage.setItem(UI_KEY, JSON.stringify(ui));
+        } catch (e) { /* noop */ }
+      }
+
+      $$('.nav-btn').forEach(function (b) {
+        b.addEventListener('click', function () { switchTab(b.getAttribute('data-tab')); });
+      });
+
+      /* ---------------- HUD: battery ---------------- */
+      var batNum = $('#batNum');
+      var batFill = $('#batFill');
+      var batStatus = $('#batStatus');
+
+      function renderBattery(bat) {
+        var pct = Math.round(bat.level * 100);
+        batNum.innerHTML = pct + '<span>%</span>';
+        batFill.style.width = pct + '%';
+        batFill.classList.toggle('charging', !!bat.charging);
+        if (bat.charging) {
+          batStatus.textContent = pct >= 100 ? 'Full — plugged in' : 'Charging — plugged in';
+          batStatus.className = 'stat-line ok';
+        } else {
+          batStatus.textContent = 'Discharging — on battery';
+          batStatus.className = 'stat-line';
+        }
+      }
+
+      function initBattery() {
+        if (!navigator.getBattery) {
+          batStatus.textContent = 'Battery API unavailable in this WebView';
+          batStatus.className = 'stat-line';
+          return;
+        }
+        navigator.getBattery().then(function (bat) {
+          renderBattery(bat);
+          bat.addEventListener('levelchange', function () { renderBattery(bat); });
+          bat.addEventListener('chargingchange', function () { renderBattery(bat); });
+        }).catch(function () {
+          batStatus.textContent = 'Battery telemetry locked';
+          batStatus.className = 'stat-line bad';
+        });
+      }
+
+      /* ---------------- HUD: network ---------------- */
+      var netChipTop = $('#netChipTop');
+      var netChipTopText = $('#netChipTopText');
+      var netOrb = $('#netOrb');
+      var netState = $('#netState');
+      var netSub = $('#netSub');
+
+      function renderNetwork() {
+        var on = navigator.onLine;
+        netChipTop.classList.toggle('is-offline', !on);
+        netChipTopText.textContent = on ? 'ONLINE' : 'OFFLINE';
+        netOrb.classList.toggle('is-offline', !on);
+        netState.textContent = on ? 'ONLINE' : 'OFFLINE';
+        netState.style.color = on ? 'var(--ok)' : 'var(--danger)';
+        netSub.textContent = on ? 'Link established' : 'No active link — offline mode';
+      }
+
+      window.addEventListener('online', function () {
+        renderNetwork();
+        toast('Network link restored', 'success');
+      });
+      window.addEventListener('offline', function () {
+        renderNetwork();
+        toast('Network link lost — staying offline-capable', 'warn');
+      });
+
+      /* ---------------- HUD: port tester ---------------- */
+      var portInput = $('#portInput');
+      var portBtn = $('#portBtn');
+      var portResult = $('#portResult');
+
+      function probePort() {
+        var raw = portInput.value.trim();
+        if (!raw) { toast('Enter a URL to probe', 'warn'); portInput.focus(); return; }
+
+        var url = /^https?:\/\//i.test(raw) ? raw : 'http://' + raw;
+        var parsed;
+        try { parsed = new URL(url); }
+        catch (e) { toast('That does not resolve as a URL', 'danger'); return; }
+        if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+          toast('Only http:// or https:// targets are allowed', 'danger');
+          return;
+        }
+
+        portBtn.disabled = true;
+        portResult.className = 'port-result busy show';
+        portResult.textContent = 'Pinging ' + parsed.host + ' …';
+
+        var controller = (typeof AbortController === 'function') ? new AbortController() : null;
+        var timer = controller ? setTimeout(function () { controller.abort(); }, 5000) : null;
+        var t0 = (window.performance && performance.now) ? performance.now() : Date.now();
+
+        fetch(parsed.href, {
+          mode: 'no-cors',
+          cache: 'no-store',
+          signal: controller ? controller.signal : undefined
+        }).then(function () {
+          var ms = Math.round(((window.performance && performance.now) ? performance.now() : Date.now()) - t0);
+          portResult.className = 'port-result ok show';
+          portResult.textContent = 'OPEN — ' + parsed.host + ' responded in ' + ms + ' ms';
+          toast('Port open · responded in ' + ms + ' ms', 'success');
+        }).catch(function (err) {
+          var timedOut = err && err.name === 'AbortError';
+          portResult.className = 'port-result bad show';
+          portResult.textContent = timedOut
+            ? 'TIMEOUT — ' + parsed.host + ' did not answer in 5 s'
+            : 'CLOSED — ' + parsed.host + ' refused the connection';
+          toast(timedOut ? 'Probe timed out' : 'No answer — port looks closed', 'danger');
+        }).then(function () {
+          if (timer) clearTimeout(timer);
+          portBtn.disabled = false;
+        });
+      }
+
+      portBtn.addEventListener('click', probePort);
+      portInput.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') { e.preventDefault(); probePort(); }
+      });
+
+      /* ---------------- HUD: system readout ---------------- */
+      function platformLabel() {
+        var ua = navigator.userAgent || '';
+        if (navigator.userAgentData && navigator.userAgentData.platform) return navigator.userAgentData.platform;
+        if (/Android/i.test(ua)) return 'Android WebView';
+        if (/iPhone|iPad|iPod/i.test(ua)) return 'iOS';
+        if (/Windows/i.test(ua)) return 'Windows';
+        if (/Mac OS X/i.test(ua)) return 'macOS';
+        if (/Linux/i.test(ua)) return 'Linux';
+        return 'Unknown';
+      }
+
+      function storageUsed() {
+        try {
+          var bytes = 0;
+          for (var i = 0; i < localStorage.length; i++) {
+            var k = localStorage.key(i);
+            bytes += (k.length + (localStorage.getItem(k) || '').length) * 2;
+          }
+          return bytes < 1024 ? bytes + ' B' : (bytes / 1024).toFixed(1) + ' KB';
+        } catch (e) { return '—'; }
+      }
+
+      function renderStats() {
+        var tiles = [
+          { k: 'Package', v: 'dev.vexia.dash' },
+          { k: 'Build', v: 'v1.0 — Kaze' },
+          { k: 'Platform', v: platformLabel() },
+          { k: 'Screen', v: window.innerWidth + '×' + window.innerHeight + ' @' + (window.devicePixelRatio || 1) + 'x' },
+          { k: 'CPU Threads', v: String(navigator.hardwareConcurrency || '—') },
+          { k: 'Memory', v: (navigator.deviceMemory ? navigator.deviceMemory + ' GB' : '—') },
+          { k: 'Local Scripts', v: String(vault.length) },
+          { k: 'Storage Used', v: storageUsed() }
+        ];
+        $('#statGrid').innerHTML = tiles.map(function (t) {
+          return '<div class="stat-tile"><div class="k">' + esc(t.k) + '</div><div class="v">' + esc(t.v) + '</div></div>';
+        }).join('');
+      }
+
+      window.addEventListener('resize', function () {
+        clearTimeout(window.__vdResize);
+        window.__vdResize = setTimeout(renderStats, 250);
+      });
+
+      /* ---------------- render everything ---------------- */
+      function renderAll() {
+        renderDeck();
+        renderVault();
+        renderStats();
+      }
+
+      renderAll();
+      renderNetwork();
+      initBattery();
+
+      try {
+        var uiState = JSON.parse(localStorage.getItem(UI_KEY) || '{}');
+        if (uiState.tab && panels[uiState.tab]) switchTab(uiState.tab);
+      } catch (e) { /* noop */ }
+    })();
+  </script>
 </body>
 </html>
