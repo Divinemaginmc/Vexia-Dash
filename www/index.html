@@ -1122,8 +1122,8 @@
           id: 'st-shizuku',
           title: 'Start Shizuku Service',
           category: 'Shizuku',
-          command: 'sh /storage/emulated/0/Android/data/moe.shizuku.privileged.api/start.sh',
-          desc: 'Boot the Shizuku engine from Termux so privileged APIs come alive.'
+          command: 'sh /sdcard/Download/shizuku/start.sh',
+          desc: 'Export rish/start.sh from Shizuku app to Downloads first.'
         },
         {
           id: 'st-adb-wifi',
@@ -1217,31 +1217,11 @@
 
       /* ---------------- run in Termux ---------------- */
       function runInTermux(cmd) {
-        var url = 'termux://run?command=' + encodeURIComponent(cmd);
-        var launched = false;
-        function markLaunched() { launched = true; }
-        window.addEventListener('blur', markLaunched, { once: true });
-        document.addEventListener('visibilitychange', function onVis() {
-          if (document.hidden) launched = true;
-          document.removeEventListener('visibilitychange', onVis);
-        });
+        copyText(cmd);
         try {
-          var a = document.createElement('a');
-          a.href = url;
-          a.rel = 'noopener';
-          document.body.appendChild(a);
-          a.click();
-          document.body.removeChild(a);
-        } catch (e) { /* protocol handler missing */ }
-        setTimeout(function () {
-          window.removeEventListener('blur', markLaunched);
-          if (!launched) {
-            copyText(cmd);
-            toast('Termux not detected — command copied instead', 'warn');
-          } else {
-            toast('Launching Termux…', 'success');
-          }
-        }, 1300);
+          window.location.href = 'intent://#Intent;package=com.termux;end';
+        } catch (e) { /* no intent handler available */ }
+        toast('Copied & opening Termux — paste to run', 'success');
       }
 
       /* ---------------- card rendering ---------------- */
