@@ -500,6 +500,85 @@
     }
     .empty-state strong { color: var(--text); display: block; margin-bottom: 4px; font-size: 14px; }
 
+    /* ---------- wireless ADB pairing module ---------- */
+    .adb-card { margin-bottom: 18px; overflow: hidden; }
+    .adb-head {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      width: 100%;
+      padding: 15px 16px;
+      text-align: left;
+    }
+    .adb-icon {
+      width: 38px;
+      height: 38px;
+      flex: 0 0 38px;
+      border-radius: 11px;
+      display: grid;
+      place-items: center;
+      color: var(--cyan);
+      border: 1px solid var(--line-strong);
+      background: rgba(0, 240, 255, 0.08);
+      box-shadow: 0 0 16px rgba(0, 240, 255, 0.18);
+    }
+    .adb-icon svg { width: 19px; height: 19px; }
+    .adb-title-wrap { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+    .adb-title { font-size: 14.5px; font-weight: 750; letter-spacing: 0.3px; color: var(--text); }
+    .adb-sub {
+      font-family: var(--mono);
+      font-size: 9px;
+      letter-spacing: 1.3px;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .adb-head .chip { margin-left: auto; }
+    .adb-chevron {
+      width: 16px;
+      height: 16px;
+      flex: 0 0 16px;
+      color: var(--muted);
+      transition: transform 0.3s ease;
+    }
+    .adb-card.collapsed .adb-chevron { transform: rotate(-90deg); }
+    .adb-body {
+      padding: 2px 16px 16px;
+      border-top: 1px solid rgba(0, 240, 255, 0.08);
+      animation: panel-in 0.28s ease;
+    }
+    .adb-card.collapsed .adb-body { display: none; }
+    .adb-dev { width: 100%; margin: 13px 0 15px; }
+    .adb-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 11px;
+      margin-bottom: 15px;
+    }
+    .adb-input {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 11px;
+      border: 1px solid var(--line);
+      background: rgba(4, 7, 14, 0.55);
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 13px;
+      letter-spacing: 0.4px;
+      outline: none;
+      transition: border-color 0.22s ease, box-shadow 0.22s ease;
+    }
+    .adb-input::placeholder { color: var(--faint); }
+    .adb-input:focus {
+      border-color: var(--line-strong);
+      box-shadow: 0 0 0 3px rgba(0, 240, 255, 0.09);
+    }
+    .adb-input.invalid {
+      border-color: rgba(255, 77, 109, 0.55);
+      box-shadow: 0 0 0 3px rgba(255, 77, 109, 0.14);
+    }
+    .opt { color: var(--faint); font-weight: 400; letter-spacing: 0.6px; }
+    .cmd code .ph { color: var(--faint); opacity: 0.85; }
+
     /* ---------- HUD ---------- */
     .hud-card { padding: 18px 16px; margin-bottom: 14px; }
     .hud-card .card-title {
@@ -876,6 +955,68 @@
 
     <!-- ================= DECK TAB ================= -->
     <section id="panel-deck" class="panel active" aria-label="Command launcher">
+      <!-- Wireless ADB Pairing -->
+      <div class="glass adb-card" id="adbCard">
+        <button class="adb-head" id="adbToggle" aria-expanded="true" aria-controls="adbBody">
+          <span class="adb-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <path d="M6.5 17.5a9 9 0 0 1 11 0"></path>
+              <path d="M9.5 14.5a5 5 0 0 1 5 0"></path>
+              <circle cx="12" cy="18.5" r="1.1" fill="currentColor"></circle>
+              <path d="M4 21 20 3"></path>
+            </svg>
+          </span>
+          <span class="adb-title-wrap">
+            <span class="adb-title">Wireless ADB Pairing</span>
+            <span class="adb-sub">Pair &amp; connect over Wi-Fi</span>
+          </span>
+          <span class="chip adb">ADB</span>
+          <svg class="adb-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <path d="M6 9l6 6 6-6"></path>
+          </svg>
+        </button>
+        <div class="adb-body" id="adbBody">
+          <button class="btn btn-ghost adb-dev" id="adbDevBtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <circle cx="12" cy="12" r="3"></circle>
+              <path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9 17 7M7 17l-2.1 2.1"></path>
+            </svg>
+            Open Developer Options
+          </button>
+
+          <div class="adb-grid">
+            <div>
+              <label class="field-label" for="adbIp">IP Address</label>
+              <input id="adbIp" class="adb-input" type="text" inputmode="decimal" autocomplete="off"
+                     autocapitalize="off" autocorrect="off" spellcheck="false" value="127.0.0.1" />
+            </div>
+            <div>
+              <label class="field-label" for="adbPairPort">Pairing Port</label>
+              <input id="adbPairPort" class="adb-input" type="text" inputmode="numeric" maxlength="5"
+                     autocomplete="off" placeholder="e.g. 37451" />
+            </div>
+            <div>
+              <label class="field-label" for="adbCode">6-Digit Code</label>
+              <input id="adbCode" class="adb-input" type="text" inputmode="numeric" maxlength="6"
+                     autocomplete="off" placeholder="e.g. 482910" />
+            </div>
+            <div>
+              <label class="field-label" for="adbConnectPort">Connect Port <span class="opt">(optional)</span></label>
+              <input id="adbConnectPort" class="adb-input" type="text" inputmode="numeric" maxlength="5"
+                     autocomplete="off" placeholder="e.g. 41235" />
+            </div>
+          </div>
+
+          <div class="field-label">Live Command</div>
+          <div class="cmd"><code id="adbCmd"></code></div>
+
+          <div class="card-actions">
+            <button class="btn btn-copy" id="adbCopyBtn">Copy Pair Cmd</button>
+            <button class="btn btn-run" id="adbPairBtn">Pair in Termux</button>
+          </div>
+        </div>
+      </div>
+
       <div class="search-wrap">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
           <circle cx="11" cy="11" r="7"></circle>
@@ -1225,6 +1366,115 @@
           }
         } catch (e) { /* regular browser instead of the APK — command already copied, stay graceful */ }
       }
+
+      /* ---------------- wireless ADB pairing module ---------------- */
+      var ADB_IP_KEY = 'vexia.dash.adb.ip';
+      var adbCard = $('#adbCard');
+      var adbToggle = $('#adbToggle');
+      var adbIp = $('#adbIp');
+      var adbPairPort = $('#adbPairPort');
+      var adbCode = $('#adbCode');
+      var adbConnectPort = $('#adbConnectPort');
+      var adbCmd = $('#adbCmd');
+
+      try {
+        var savedIp = localStorage.getItem(ADB_IP_KEY);
+        if (savedIp) adbIp.value = savedIp;
+      } catch (e) { /* storage unavailable */ }
+
+      function adbDigits(input, max) {
+        input.value = String(input.value || '').replace(/\D+/g, '').slice(0, max);
+      }
+
+      function adbState() {
+        return {
+          ip: (adbIp.value.trim() || '127.0.0.1').replace(/[^\w.:\-\[\]]/g, '') || '127.0.0.1',
+          pairPort: adbPairPort.value.trim(),
+          code: adbCode.value.trim(),
+          connectPort: adbConnectPort.value.trim()
+        };
+      }
+
+      function adbCommandText() {
+        var s = adbState();
+        var base = 'adb pair ' + s.ip + ':' + s.pairPort + ' ' + s.code;
+        return s.connectPort ? base + ' && adb connect ' + s.ip + ':' + s.connectPort : base;
+      }
+
+      function renderAdbCmd() {
+        var s = adbState();
+        var portH = s.pairPort ? esc(s.pairPort) : '<span class="ph">&lt;PairingPort&gt;</span>';
+        var codeH = s.code ? esc(s.code) : '<span class="ph">&lt;Code&gt;</span>';
+        var html = 'adb pair ' + esc(s.ip) + ':' + portH + ' ' + codeH;
+        if (s.connectPort) {
+          html += ' &amp;&amp; adb connect ' + esc(s.ip) + ':' + esc(s.connectPort);
+        }
+        adbCmd.innerHTML = html;
+      }
+
+      function adbValidate() {
+        var s = adbState();
+        if (!s.pairPort || !s.code) {
+          var target = !s.pairPort ? adbPairPort : adbCode;
+          if (!s.pairPort) adbPairPort.classList.add('invalid');
+          if (!s.code) adbCode.classList.add('invalid');
+          setTimeout(function () {
+            adbPairPort.classList.remove('invalid');
+            adbCode.classList.remove('invalid');
+          }, 1600);
+          target.focus();
+          toast('Pairing Port & 6-Digit Code required', 'warn');
+          return false;
+        }
+        return true;
+      }
+
+      [adbPairPort, adbCode, adbConnectPort].forEach(function (input) {
+        input.addEventListener('input', function () {
+          input.classList.remove('invalid');
+          adbDigits(input, input === adbCode ? 6 : 5);
+          renderAdbCmd();
+        });
+      });
+
+      adbIp.addEventListener('input', function () {
+        try { localStorage.setItem(ADB_IP_KEY, adbIp.value.trim()); } catch (e) { /* storage unavailable */ }
+        renderAdbCmd();
+      });
+
+      adbToggle.addEventListener('click', function () {
+        var collapsed = adbCard.classList.toggle('collapsed');
+        adbToggle.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+      });
+
+      $('#adbDevBtn').addEventListener('click', async function () {
+        toast('Use Split-Screen to view Wireless Debugging code', 'success');
+        try {
+          if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.AppLauncher) {
+            await window.Capacitor.Plugins.AppLauncher.openUrl({ url: 'intent:#Intent;action=android.settings.APPLICATION_DEVELOPMENT_SETTINGS;end' });
+          }
+        } catch (e) { /* regular browser instead of the APK — settings cannot be opened */ }
+      });
+
+      $('#adbCopyBtn').addEventListener('click', function () {
+        if (!adbValidate()) return;
+        copyText(adbCommandText()).then(function () {
+          toast('Pairing command copied — paste in Termux', 'success');
+        });
+      });
+
+      $('#adbPairBtn').addEventListener('click', async function () {
+        if (!adbValidate()) return;
+        await copyText(adbCommandText());
+        toast('Pairing command copied — paste in Termux', 'success');
+        try {
+          if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.AppLauncher) {
+            await window.Capacitor.Plugins.AppLauncher.openUrl({ url: 'com.termux' });
+          }
+        } catch (e) { /* regular browser instead of the APK — command already copied, stay graceful */ }
+      });
+
+      renderAdbCmd();
 
       /* ---------------- card rendering ---------------- */
       function chipClass(cat) {
