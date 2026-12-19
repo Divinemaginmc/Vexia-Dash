@@ -1215,13 +1215,15 @@
         return Promise.resolve();
       }
 
-      /* ---------------- run in Termux ---------------- */
-      function runInTermux(cmd) {
-        copyText(cmd);
-        try {
-          window.location.href = 'intent://#Intent;package=com.termux;end';
-        } catch (e) { /* no intent handler available */ }
+      /* ---------------- run in Termux (Capacitor AppLauncher) ---------------- */
+      async function runInTermux(cmd) {
+        await copyText(cmd);
         toast('Copied & opening Termux — paste to run', 'success');
+        try {
+          if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.AppLauncher) {
+            await window.Capacitor.Plugins.AppLauncher.openUrl({ url: 'com.termux' });
+          }
+        } catch (e) { /* regular browser instead of the APK — command already copied, stay graceful */ }
       }
 
       /* ---------------- card rendering ---------------- */
