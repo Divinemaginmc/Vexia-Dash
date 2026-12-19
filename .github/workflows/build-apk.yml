@@ -33,7 +33,7 @@ jobs:
       - name: Allow Termux Package Visibility & Set Version 1.0-kaze
         run: |
           sed -i 's/versionName "1.0"/versionName "1.0-kaze"/g' android/app/build.gradle
-          sed -i 's|<application|<queries><package android:name="com.termux" /></queries>\n    <application|' android/app/src/main/AndroidManifest.xml
+          sed -i 's|<application|<queries><package android:name="com.termux" /><intent><action android:name="android.settings.APPLICATION_DEVELOPMENT_SETTINGS" /></intent></queries>\n    <application|' android/app/src/main/AndroidManifest.xml
 
       - name: Build Debug APK
         run: |
