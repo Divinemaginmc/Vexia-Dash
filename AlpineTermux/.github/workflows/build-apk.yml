@@ -1,0 +1,84 @@
+name: Build Alpine APK
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+env:
+  ALPINE_BRANCH: "3.20"
+  PROOT_VERSION: "v5.5.0"
+  GRADLE_VERSION: "8.9"
+
+jobs:
+  build:
+    name: Build app-debug.apk
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17 (temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Download Alpine Linux ${{ env.ALPINE_BRANCH }} aarch64 minirootfs
+        run: |
+          set -euo pipefail
+          mkdir -p app/src/main/assets
+          BASE_URL="https://dl-cdn.alpinelinux.org/alpine/v${ALPINE_BRANCH}/releases/aarch64"
+          LATEST=$(curl -fsSL "${BASE_URL}/" \
+            | grep -oE "alpine-minirootfs-${ALPINE_BRANCH//./\\.}(\.[0-9]+)*-aarch64\.tar\.gz" \
+            | sort -uV | tail -n 1)
+          if [ -z "${LATEST}" ]; then
+            echo "::error::No Alpine ${ALPINE_BRANCH} aarch64 minirootfs found at ${BASE_URL}"
+            exit 1
+          fi
+          curl -fsSL -o app/src/main/assets/alpine-rootfs.tar.gz "${BASE_URL}/${LATEST}"
+          echo "Downloaded ${LATEST} ($(du -h app/src/main/assets/alpine-rootfs.tar.gz | cut -f1))"
+          # Sanity check: must be a gzip archive.
+          file app/src/main/assets/alpine-rootfs.tar.gz | grep -q gzip
+
+      - name: Download static aarch64 proot as libproot.so
+        run: |
+          set -euo pipefail
+          mkdir -p app/src/main/jniLibs/arm64-v8a
+          BASE_URL="https://github.com/ysdragon/proot-static/releases/download/${PROOT_VERSION}"
+          curl -fsSL -o app/src/main/jniLibs/arm64-v8a/libproot.so "${BASE_URL}/proot-aarch64-static"
+          curl -fsSL -o /tmp/SHA256SUMS "${BASE_URL}/SHA256SUMS"
+          # Verify against the published checksum.
+          (cd app/src/main/jniLibs/arm64-v8a \
+            && grep 'proot-aarch64-static$' /tmp/SHA256SUMS \
+            | sed 's/proot-aarch64-static/libproot.so/' \
+            | sha256sum -c -)
+          chmod +x app/src/main/jniLibs/arm64-v8a/libproot.so
+          # Sanity check: must be a static aarch64 ELF executable.
+          file app/src/main/jniLibs/arm64-v8a/libproot.so | grep -q 'aarch64'
+
+      - name: Generate Gradle wrapper if missing
+        run: |
+          set -euo pipefail
+          if [ ! -f ./gradlew ]; then
+            curl -fsSL -o /tmp/gradle.zip \
+              "https://services.gradle.org/distributions/gradle-${GRADLE_VERSION}-bin.zip"
+            unzip -q /tmp/gradle.zip -d /tmp
+            "/tmp/gradle-${GRADLE_VERSION}/bin/gradle" wrapper \
+              --gradle-version "${GRADLE_VERSION}" --distribution-type bin
+          fi
+          chmod +x gradlew
+
+      - name: Build debug APK
+        run: ./gradlew assembleDebug --no-daemon --stacktrace
+
+      - name: Upload app-debug.apk
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-debug
+          path: app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error

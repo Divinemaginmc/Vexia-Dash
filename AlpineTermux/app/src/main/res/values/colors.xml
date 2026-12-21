@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="bg">#0B0D14</color>
+    <color name="keys_bg">#0E1220</color>
+    <color name="key_bg">#16202E</color>
+    <color name="key_bg_active">#00F0FF</color>
+    <color name="key_text">#D7E9F5</color>
+    <color name="key_text_active">#06121A</color>
+    <color name="accent">#00F0FF</color>
+    <color name="accent_violet">#7B61FF</color>
+    <color name="loading_text">#8FB8CC</color>
+</resources>

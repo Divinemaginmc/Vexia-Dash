@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/bg"
+    android:fitsSystemWindows="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical">
+
+        <com.termux.view.TerminalView
+            android:id="@+id/terminal_view"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:background="@color/bg"
+            android:contentDescription="@string/desc_terminal"
+            android:focusable="true"
+            android:focusableInTouchMode="true" />
+
+        <HorizontalScrollView
+            android:id="@+id/extra_keys_bar"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@color/keys_bg"
+            android:fillViewport="true"
+            android:scrollbars="none">
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:contentDescription="@string/desc_extra_keys"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingTop="4dp"
+                android:paddingBottom="4dp">
+
+                <Button
+                    android:id="@+id/key_esc"
+                    style="@style/ExtraKeyButton"
+                    android:contentDescription="@string/desc_key_esc"
+                    android:text="ESC" />
+
+                <Button
+                    android:id="@+id/key_tab"
+                    style="@style/ExtraKeyButton"
+                    android:contentDescription="@string/desc_key_tab"
+                    android:text="TAB" />
+
+                <Button
+                    android:id="@+id/key_ctrl"
+                    style="@style/ExtraKeyButton"
+                    android:contentDescription="@string/desc_key_ctrl"
+                    android:text="CTRL" />
+
+                <Button
+                    android:id="@+id/key_alt"
+                    style="@style/ExtraKeyButton"
+                    android:contentDescription="@string/desc_key_alt"
+                    android:text="ALT" />
+
+                <Button
+                    android:id="@+id/key_up"
+                    style="@style/ExtraKeyButton"
+                    android:contentDescription="@string/desc_key_up"
+                    android:text="UP" />
+
+                <Button
+                    android:id="@+id/key_down"
+                    style="@style/ExtraKeyButton"
+                    android:contentDescription="@string/desc_key_down"
+                    android:text="DOWN" />
+
+                <Button
+                    android:id="@+id/key_left"
+                    style="@style/ExtraKeyButton"
+                    android:contentDescription="@string/desc_key_left"
+                    android:text="LEFT" />
+
+                <Button
+                    android:id="@+id/key_right"
+                    style="@style/ExtraKeyButton"
+                    android:contentDescription="@string/desc_key_right"
+                    android:text="RIGHT" />
+
+                <Button
+                    android:id="@+id/key_minus"
+                    style="@style/ExtraKeyButton"
+                    android:contentDescription="@string/desc_key_minus"
+                    android:text="-" />
+
+                <Button
+                    android:id="@+id/key_slash"
+                    style="@style/ExtraKeyButton"
+                    android:contentDescription="@string/desc_key_slash"
+                    android:text="/" />
+
+                <Button
+                    android:id="@+id/key_pipe"
+                    style="@style/ExtraKeyButton"
+                    android:contentDescription="@string/desc_key_pipe"
+                    android:text="|" />
+            </LinearLayout>
+        </HorizontalScrollView>
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/loading_status"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@color/bg"
+        android:fontFamily="monospace"
+        android:gravity="center"
+        android:padding="24dp"
+        android:text="@string/preparing_rootfs"
+        android:textColor="@color/loading_text"
+        android:textSize="15sp" />
+
+</FrameLayout>

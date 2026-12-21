@@ -1,0 +1,15 @@
+# Gradle / Android Studio
+.gradle/
+build/
+local.properties
+.idea/
+*.iml
+captures/
+.externalNativeBuild/
+.cxx/
+.DS_Store
+
+# CI-downloaded binaries must never be committed to Git:
+# the workflow fetches them at build time.
+app/src/main/assets/alpine-rootfs.tar.gz
+app/src/main/jniLibs/

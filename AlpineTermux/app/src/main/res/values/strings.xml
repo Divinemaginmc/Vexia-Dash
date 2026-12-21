@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Vexia Alpine</string>
+
+    <string name="preparing_rootfs">Preparing Alpine rootfs…</string>
+    <string name="session_ended">Session ended. Close and reopen the app to start again.</string>
+    <string name="install_failed">Rootfs installation failed. Free storage space and relaunch.</string>
+
+    <string name="notif_channel_name">Terminal session</string>
+    <string name="notif_title">Alpine terminal running</string>
+    <string name="notif_text">Your Linux session stays alive in the background</string>
+    <string name="notif_action_exit">Exit</string>
+
+    <string name="desc_terminal">Alpine Linux terminal</string>
+    <string name="desc_extra_keys">Extra keys bar</string>
+    <string name="desc_key_esc">Escape key</string>
+    <string name="desc_key_tab">Tab key</string>
+    <string name="desc_key_ctrl">Control modifier toggle</string>
+    <string name="desc_key_alt">Alt modifier toggle</string>
+    <string name="desc_key_up">Up arrow</string>
+    <string name="desc_key_down">Down arrow</string>
+    <string name="desc_key_left">Left arrow</string>
+    <string name="desc_key_right">Right arrow</string>
+    <string name="desc_key_minus">Dash key</string>
+    <string name="desc_key_slash">Slash key</string>
+    <string name="desc_key_pipe">Pipe key</string>
+</resources>
