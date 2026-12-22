@@ -39,7 +39,7 @@
 | 3 | **Capacitor AppLauncher flow** — native `openUrl('com.termux')` w/ browser fallback | `a82fc12` (in PR **#3**) | ✅ ON MAIN |
 | 4 | **Wireless ADB Pairing module** — live cmd builder, dev-options intent, pair flow | PR **#3** (`arena/884223f6`, `16cd638`) | ✅ MERGED |
 | 5 | **Native plumbing** — `@capacitor/app-launcher` dep + manifest `<queries>` (com.termux + dev settings) | `c1e1f51`, `b5f6e4f` (owner-authored) | ✅ ON MAIN |
-| 6 | **Smart Timer module** — drift-proof engine, Web Audio chime, command automation | `bdb07e5` on branch | 🔶 BUILT · NOT MERGED (per "Dont merge") |
+| 6 | **Smart Timer module** — drift-proof engine, Web Audio chime, command automation | `bdb07e5` → **merged to main** | ✅ DONE (build 51097807325 green) |
 | 7 | **AlpineTermux reference project** (copy-paste Android Studio deliverable) | `522a1a6` on branch | 🔶 DELIVERED · NOT MERGED |
 
 **Feature checklist (all shipped in `www/index.html`, single file):**
@@ -229,21 +229,21 @@ push main / workflow_dispatch
 
 ## 5. PLAN — WHAT'S NEXT
 
-### Phase 1 · Vexia Dash (near-term)
-- [ ] **Decision: merge Smart Timer to main?** (`bdb07e5` — say the word and it lands + triggers the APK build)
-- [ ] Device QA matrix on the Kaze APK: clipboard in WebView · audio unlock for chime · AppLauncher intent resolution (Termux installed / missing) · ADB pairing against a real device · battery API availability
+### Phase 1 · Vexia Dash (near-term) — ✅ COMPLETE (2026-12-19)
+- [x] **Smart Timer merged to main** — `e7a8c99 → bdb07e5`, APK build 51097807325 green
+- [ ] Device QA matrix on the Kaze APK (manual, on-device): clipboard in WebView · audio unlock for chime · AppLauncher intent resolution (Termux installed / missing) · ADB pairing against a real device · battery API availability
 - [ ] Optional polish backlog: vault command edit-in-place · timer full-screen mode · ADB pairing history
 
-### Phase 2 · AlpineTermux (standalone launch)
-- [ ] Create its own GitHub repo (suggested: `Vexia-Alpine`), push the 17 files at root
+### Phase 2 · AlpineTermux (standalone launch) — 🔶 BLOCKED on one user action
+- [ ] **Create empty repo `Vexia-Alpine` on github.com + grant the Arena GitHub connection access to it** (sandbox token is an integration token — it cannot create repos; the package is prepared and pushes instantly once the repo exists)
 - [ ] First CI run → install APK on an arm64 device → smoke test:
       rootfs extraction time · `apk add` (DNS works!) · `ping` · background survival (screen off 10 min) · Exit action
 - [ ] Performance pass: rootfs size (minirootfs ≈ 3 MB gzip / ~10 MB extracted), transcript rows, wake-lock policy toggle
 
-### Phase 3 · Convergence (optional)
-- [ ] Vexia Dash → AlpineTermux bridge: "Open in Vexia Alpine" action firing an explicit intent with a prefilled command
-- [ ] Shared design language (both already use the #0B0D14 / cyan / violet theme)
-- [ ] Distribution: GitHub Releases with both APKs + checksums
+### Phase 3 · Convergence — 🟡 bridge DONE, release pending Phase 2
+- [x] Vexia Dash → AlpineTermux bridge: `alpineterm://run?cmd=<cmd>` deep link — "Vexia Alpine" action on every card + timer completion banner (web), intent-filter + prefilled-command delivery (Android); smoke6 20/20 green
+- [x] Shared design language (both already use the #0B0D14 / cyan / violet theme)
+- [ ] Distribution: GitHub Releases with both APKs + checksums — waits on the Vexia Alpine APK (Phase 2)
 
 ### Open decisions (owner input wanted)
 1. Merge the Smart Timer now, or keep iterating on the branch?

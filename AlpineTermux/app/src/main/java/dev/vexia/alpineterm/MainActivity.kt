@@ -40,6 +40,9 @@ class MainActivity : AppCompatActivity(), TerminalService.UiHost, TerminalViewCl
     private var ctrlActive = false
     private var altActive = false
 
+    // Command prefilled via the alpineterm://run deep link from Vexia Dash.
+    private var pendingCommand: String? = null
+
     // Tracked text size in pixels for pinch-to-zoom.
     private var textSizePx = 0
 
@@ -77,6 +80,7 @@ class MainActivity : AppCompatActivity(), TerminalService.UiHost, TerminalViewCl
 
         wireExtraKeys()
         requestNotificationPermissionIfNeeded()
+        consumeDeepLink(intent)
 
         if (RootfsInstaller.isInstalled(this)) {
             openTerminal()
@@ -104,6 +108,30 @@ class MainActivity : AppCompatActivity(), TerminalService.UiHost, TerminalViewCl
             unbindService(connection)
             bound = false
         }
+    }
+
+    override fun onNewIntent(intent: Intent?) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        consumeDeepLink(intent)
+        deliverPendingCommand()
+    }
+
+    /** Captures `alpineterm://run?cmd=<command>` from Vexia Dash. */
+    private fun consumeDeepLink(intent: Intent?) {
+        val cmd = intent?.data
+            ?.takeIf { it.scheme == "alpineterm" }
+            ?.getQueryParameter("cmd")
+        if (!cmd.isNullOrBlank()) pendingCommand = cmd
+    }
+
+    /** Types the prefilled command into the live session, once it exists. */
+    private fun deliverPendingCommand() {
+        val cmd = pendingCommand ?: return
+        val session = this.session ?: return
+        pendingCommand = null
+        val bytes = ("$cmd\n").toByteArray(Charsets.UTF_8)
+        session.write(bytes, 0, bytes.size)
     }
 
     @Deprecated("Deprecated in Java")
@@ -242,6 +270,7 @@ class MainActivity : AppCompatActivity(), TerminalService.UiHost, TerminalViewCl
     override fun onSessionReady(session: TerminalSession) {
         this.session = session
         terminalView.attachSession(session)
+        deliverPendingCommand()
     }
 
     override fun onSessionTextChanged() {
